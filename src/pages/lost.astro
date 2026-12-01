@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Found something?" current="lost">
+  <h1>You found something of mine</h1>
+  <p class="lost-code" hidden>Label: <strong id="lost-code"></strong></p>
+  <p>
+    Thank you for scanning the label. I would be grateful to get it back:
+    please send a short mail to
+    <a id="lost-mail" href="mailto:lost@goude.se">lost@goude.se</a>
+    saying where you found it, and we will sort out a way to return it.
+  </p>
+  <p lang="sv">
+    Tack för att du skannade etiketten. Jag blir väldigt glad om jag får
+    tillbaka den: skicka gärna ett kort mejl till
+    <a class="lost-mail-sv" href="mailto:lost@goude.se">lost@goude.se</a>
+    och berätta var du hittade den, så ordnar vi ett sätt att lämna tillbaka
+    den.
+  </p>
+</Layout>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const m = (q.get("ref") ?? q.get("id") ?? "").match(/(ITEM|BOX)-?(\d+)/i);
+  if (m) {
+    const code = `${m[1].toUpperCase()}-${m[2].padStart(3, "0")}`;
+    const el = document.getElementById("lost-code");
+    if (el) {
+      el.textContent = code;
+      el.parentElement?.removeAttribute("hidden");
+    }
+    const href = `mailto:lost@goude.se?subject=${encodeURIComponent(`Found / Hittat: ${code}`)}`;
+    document.querySelectorAll<HTMLAnchorElement>("#lost-mail, .lost-mail-sv").forEach((a) => (a.href = href));
+  }
+</script>
